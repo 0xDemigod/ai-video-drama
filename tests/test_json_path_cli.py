@@ -19,14 +19,19 @@ class JsonPathCliTest(unittest.TestCase):
         for sync in (False, True):
             with self.subTest(sync=sync), tempfile.TemporaryDirectory() as td:
                 root = Path(td)
-                storyboard = root / "03_分镜脚本.md"
-                storyboard.write_text("original storyboard", encoding="utf-8")
-                result = self.run_cli(root, sync)
+                directory = root / "project"
+                directory.mkdir()
+                parent_storyboard = root / "03_分镜脚本.md"
+                child_storyboard = directory / "03_分镜脚本.md"
+                parent_storyboard.write_text("original parent storyboard", encoding="utf-8")
+                child_storyboard.write_text("original child storyboard", encoding="utf-8")
+                result = self.run_cli(directory, sync)
                 self.assertEqual(result.returncode, 1)
-                self.assertIn(str(root), result.stderr)
+                self.assertIn(str(directory), result.stderr)
                 self.assertIn("JSON 文件", result.stderr)
                 self.assertNotIn("Traceback", result.stderr)
-                self.assertEqual(storyboard.read_text(encoding="utf-8"), "original storyboard")
+                self.assertEqual(parent_storyboard.read_text(encoding="utf-8"), "original parent storyboard")
+                self.assertEqual(child_storyboard.read_text(encoding="utf-8"), "original child storyboard")
 
     def test_missing_input(self):
         for sync in (False, True):
